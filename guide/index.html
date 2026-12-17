@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Как работать в «Цехе»</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#090a0f;color:#f2f4fa}
+*{box-sizing:border-box}body{display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;background:radial-gradient(750px 450px at 85% 0%,#1d2b58,transparent 70%)}
+main{width:min(100%,440px);padding:24px;border:1px solid #ffffff20;background:#14161f;border-radius:22px}
+h1{font-size:30px;line-height:1.13;margin:0 0 8px}p,label{color:#b4bad0}label{display:block}
+input,button{width:100%;margin-top:8px;padding:12px;border-radius:12px;font:inherit}
+input{background:#090a0f;border:1px solid #626b81}button{background:#3e68d5;border:0;color:white;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55}#status{min-height:1.5em;margin-bottom:0}
+</style></head><body><main>
+<h1>Как работать в «Цехе»</h1><p>Введите код доступа к инструкции.</p>
+<form id="unlock"><label for="code">Код доступа</label><input id="code" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Открыть инструкцию</button></form>
+<p id="status" role="status" aria-live="polite"></p><noscript>Для открытия инструкции нужен JavaScript.</noscript>
+</main><script>
+const form=document.getElementById('unlock'), status=document.getElementById('status'), button=form.querySelector('button');
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  button.disabled=true;
+  status.textContent='Открываю…';
+  let data;
+  try {
+    const response=await fetch('./guide.enc',{cache:'no-cache'});
+    if(!response.ok) throw Error();
+    data=new Uint8Array(await response.arrayBuffer());
+  } catch {
+    status.textContent='Файл пока недоступен. Обновите страницу.';
+    button.disabled=false;
+    return;
+  }
+  try {
+    const encoder=new TextEncoder();
+    const input=await crypto.subtle.importKey('raw',encoder.encode(document.getElementById('code').value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:310000,hash:'SHA-256'},input,{name:'AES-GCM',length:256},false,['decrypt']);
+    const guide=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.slice(28));
+    document.open();
+    document.write(new TextDecoder().decode(guide));
+    document.close();
+  } catch {
+    status.textContent='Код доступа не подошёл.';
+    button.disabled=false;
+  }
+});
+</script></body></html>
