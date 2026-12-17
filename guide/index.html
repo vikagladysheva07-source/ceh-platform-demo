@@ -16,6 +16,7 @@ button:disabled{opacity:.55}#status{min-height:1.5em;margin-bottom:0}
 <form id="unlock"><label for="code">Код доступа</label><input id="code" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Открыть инструкцию</button></form>
 <p id="status" role="status" aria-live="polite"></p><noscript>Для открытия инструкции нужен JavaScript.</noscript>
 </main><script>
+(() => {
 const form=document.getElementById('unlock'), status=document.getElementById('status'), button=form.querySelector('button');
 form.addEventListener('submit',async event=>{
   event.preventDefault();
@@ -44,4 +45,5 @@ form.addEventListener('submit',async event=>{
     button.disabled=false;
   }
 });
+})();
 </script></body></html>
